@@ -96,3 +96,7 @@ done
 cp "$SRC/runtime.py" framework/runtime.py
 cp "$SRC/scripts/run.py" framework/scripts/run.py
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
