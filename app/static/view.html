@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI-for-RAN Resilience — Audience view</title>
+<link rel="stylesheet" href="/static/css/app.css" />
+<style>
+  body{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;height:100vh;overflow:hidden}
+  .caption{margin:8px 18px 0;padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;min-height:52px}
+  .caption .txt{font-size:18px;font-weight:550;line-height:1.3;flex:1;transition:opacity .3s}
+  .caption .dots{display:flex;gap:5px}
+  .caption .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .caption .dots i.on{background:rgba(255,255,255,.75)} .caption .dots i.cur{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  .caption.hidden{visibility:hidden}
+  .summary{position:fixed;inset:0;background:rgba(21,28,40,.45);display:none;place-items:center;z-index:20}
+  .summary.show{display:grid}
+  .summary .box{background:#fff;border-radius:16px;padding:26px 30px;width:min(1100px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .summary h2{font-size:15px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.12em;font-weight:650}
+  .summary .hero{font-size:44px;font-weight:700;margin:6px 0 2px;letter-spacing:-.01em}
+  .summary .hero small{font-size:20px;color:var(--ink-2);font-weight:550}
+  .summary .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+  .summary .tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .summary .tile .k{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em}
+  .summary .tile .v{font-size:28px;font-weight:700;font-family:var(--mono);margin-top:2px}
+  .summary .tile .s{font-size:12.5px;color:var(--ink-2)}
+  .summary .evo{margin-top:12px;border:1px solid rgba(13,133,132,.35);background:rgba(13,133,132,.05);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 1.4fr;gap:18px}
+  .summary .evo .k{font-size:11px;color:var(--t-mem);text-transform:uppercase;letter-spacing:.08em;font-weight:650}
+  .summary .evo .cmp{font-size:15px;margin-top:6px;line-height:1.55}
+  .summary .evo .cmp b{font-family:var(--mono)}
+  .summary .evo ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .summary .foot{margin-top:16px;font-size:13px;color:var(--ink-2)}
+  .scenario{font-size:15px;font-weight:650}
+  .stagewrap{padding:10px 18px 0}
+  main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);gap:12px;padding:10px 18px;min-height:0}
+  .arch{padding:6px;min-height:0;display:flex}
+  .right{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .latest{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;position:relative}
+  .chartsrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 18px 14px}
+  .chart canvas{height:118px}
+  .chartsrow .legend{font-size:10.5px;margin-top:2px}
+  .idle-note{display:none;position:absolute;inset:0;place-items:center;text-align:center;color:var(--ink-3);font-size:14px}
+  body.idle .idle-note{display:grid}
+</style>
+</head>
+<body class="idle">
+  <header class="topbar">
+    <div class="brand"><b>AI-for-RAN Resilience</b><span>Agentic orchestration · Open RAN signalling storms</span></div>
+    <span class="pill info" id="scenario">—</span>
+    <div class="spacer"></div>
+    <span class="badge-replay">● RECORDED REPLAY</span>
+    <div class="progress"><span id="prog"></span></div>
+    <div class="clock"><span class="dot" id="dot"></span><span id="clock">idle</span></div>
+  </header>
+  <div class="stagewrap"><div class="stages" id="stages"></div></div>
+  <div class="caption hidden" id="caption"><div class="txt" id="capTxt"></div><div class="dots" id="capDots"></div></div>
+  <main>
+    <section class="card arch" id="arch"></section>
+    <div class="right">
+      <section class="card">
+        <h3>Live comparison — same traffic, same seed</h3>
+        <div class="score" id="score"></div>
+        <div class="legend" id="scoreLegend" style="padding:8px 12px"></div>
+      </section>
+      <section class="card latest" id="latest"><div class="idle-note">Waiting for the next episode…</div></section>
+    </div>
+  </main>
+  <section class="chartsrow" id="charts"></section>
+  <div class="summary" id="summary"><div class="box" id="sumBox"></div></div>
+  <script type="module" src="/static/js/view.js"></script>
+</body>
+</html>

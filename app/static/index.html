@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI-for-RAN Resilience — Demo launcher</title>
+<link rel="stylesheet" href="/static/css/app.css" />
+<style>
+  body{display:grid;place-items:center;min-height:100vh}
+  .wrap{max-width:720px;padding:24px}
+  h1{font-size:26px;margin-bottom:6px} p{color:var(--ink-2)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+  .opt{padding:18px;display:flex;flex-direction:column;gap:10px}
+  .opt h2{font-size:17px} .opt p{margin:0;font-size:13px}
+  kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff}
+  ol{color:var(--ink-2);font-size:13.5px;line-height:1.7}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AI-for-RAN Resilience — live demo</h1>
+    <p>Two windows, one live session. Put the audience view on the booth screen and the console on the presenter's screen.</p>
+    <div class="grid">
+      <div class="card opt"><h2>Audience view</h2><p>Architecture, lifecycle stages, live comparison and charts. No controls.</p>
+        <button class="btn primary big" onclick="window.open('/view','ran_view','popup=no')">Open audience view</button>
+        <a class="hint" href="/view">/view</a></div>
+      <div class="card opt"><h2>Operator console</h2><p>Start presets, trigger visitor actions, send operator intents.</p>
+        <button class="btn primary big" onclick="window.open('/console','ran_console','popup=no')">Open console</button>
+        <a class="hint" href="/console">/console</a></div>
+    </div>
+    <ol>
+      <li>Open each window, drag the audience view onto the second monitor.</li>
+      <li>Make each full screen: <kbd>Ctrl</kbd> + <kbd>Cmd</kbd> + <kbd>F</kbd> (Mac) or <kbd>F11</kbd>.</li>
+      <li>Start a preset from the console; the audience view follows automatically.</li>
+    </ol>
+  </div>
+</body>
+</html>

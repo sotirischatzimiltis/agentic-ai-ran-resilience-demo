@@ -1,0 +1,8 @@
+Vendored snapshot of SignalingStormSimulation_PydanticAI runtime packages.
+Copied: 2026-08-27T07:29:59Z
+Do not edit here; re-sync from the framework instead.
+
+DEMO EDIT (2026-08-27): runtime.py scenario durations shortened (lead/gap/post) so each dashboard
+episode is ~2 min, and the demo runs with a short provisioning delay (tau_prov=2s, set by the app).
+These durations are mirrored in app/scenarios.py (_traffic_for). If you re-sync runtime.py from
+upstream, re-apply the DEMO-compact edits or the episodes revert to the long experiment lengths.

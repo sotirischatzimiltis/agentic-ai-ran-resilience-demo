@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI-for-RAN Resilience — Operator console</title>
+<link rel="stylesheet" href="/static/css/app.css" />
+<style>
+  body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+  .tabs{display:inline-flex;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:2px}
+  .tab{font:inherit;font-size:12.5px;font-weight:650;color:var(--ink-2);background:transparent;border:none;border-radius:7px;padding:5px 13px;cursor:pointer}
+  .tab.active{background:var(--accent);color:#fff}
+  .ctl{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+  .slider{display:flex;flex-direction:column;gap:1px;font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+  .slider input{width:92px;accent-color:var(--accent);margin:0}
+  .slider b{font-family:var(--mono);font-size:11.5px;color:var(--ink);text-align:center}
+  .slider.locked{opacity:.4}
+  .reflextog{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--ink-2);border:1px solid var(--line-2);
+    border-radius:999px;padding:6px 10px;cursor:pointer;background:var(--panel);white-space:nowrap}
+  .reflextog input{accent-color:var(--t-reflex);margin:0}
+  .rectog input{accent-color:var(--crit)} .rectog{font-weight:600}
+  .keystat.ok{color:var(--good)} .keystat.warn{color:var(--crit)}
+  main{display:grid;grid-template-columns:minmax(330px,380px) minmax(0,1fr) minmax(300px,360px);gap:12px;padding:12px 16px;min-height:0}
+  .col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:4px}
+  .center{overflow:hidden}
+  .timeline{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+  .vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .evrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+  .evrow select{min-width:0}
+  textarea{width:100%;min-height:64px;resize:vertical;background:var(--panel-2)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chip{font-size:11.5px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .approvals:empty{display:none}
+  .approvals{display:flex;flex-direction:column;gap:8px}
+  .memtog{display:flex;align-items:center;gap:4px;font-size:11px;text-transform:none;letter-spacing:0;color:var(--ink-2);margin-right:6px}
+  .memtog input{accent-color:var(--t-mem);margin:0}
+  .fctog{margin-left:auto;margin-right:8px} .fctog input{accent-color:#1d5fae}
+  .lesson{padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+  .lesson:first-child{border-top:none}
+  .lesson .lt{font-weight:650;display:flex;gap:6px;align-items:baseline}
+  .lesson .lt i{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;border-radius:5px;padding:1px 5px;border:1px solid var(--line-2);color:var(--ink-2)}
+  .lesson .lt i.attack{color:var(--crit);border-color:rgba(209,36,47,.4)} .lesson .lt i.legitimate{color:var(--good);border-color:rgba(10,138,42,.4)}
+  .lesson .lt i.event{color:var(--t-smo);border-color:rgba(106,76,226,.4)}
+  .lesson .lm{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+  .lesson.hit{background:rgba(13,133,132,.07);border-radius:6px;padding-left:6px;padding-right:6px}
+  .lesson .lx{color:var(--ink-2);font-size:11.5px;line-height:1.4;margin-top:2px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px}
+  .kv .k{color:var(--ink-3)} .kv .v{font-family:var(--mono);text-align:right}
+  .inj{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;font-size:12px;padding:7px 0;border-top:1px solid var(--line);align-items:baseline}
+  .inj:first-child{border-top:none}
+  .inj .k{font-weight:650} .inj .tw{font-family:var(--mono);color:var(--ink-3);font-size:11px}
+  .inj .stt{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)} .inj .stt.active{color:var(--crit);font-weight:700}
+  .inj .est{grid-column:1/-1;font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .mini canvas{height:84px}
+  .score{grid-template-columns:minmax(96px,1.1fr) repeat(4,minmax(50px,.7fr)) minmax(140px,1.7fr)}
+  .score>div{padding:5px 8px} .score .v.P{font-size:15px}
+  .settings{position:relative}
+  .settings summary{list-style:none;cursor:pointer;border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink-2);background:var(--panel)}
+  .settings summary::-webkit-details-marker{display:none}
+  .settings>div{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:12px;box-shadow:0 8px 24px rgba(20,40,80,.15);z-index:10;width:300px;display:flex;flex-direction:column;gap:8px}
+  .script{margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
+  .script li{counter-increment:st;position:relative;padding:5px 0 5px 28px;font-size:12.5px;color:var(--ink-3);line-height:1.4}
+  .script li::before{content:counter(st);position:absolute;left:0;top:5px;width:19px;height:19px;border-radius:50%;border:1px solid var(--line-2);
+    font:600 10.5px var(--mono);display:grid;place-items:center;color:var(--ink-3);background:var(--panel)}
+  .script li.done{color:var(--ink-2)} .script li.done::before{content:"✓";background:var(--panel-2);color:var(--good);border-color:rgba(10,138,42,.4)}
+  .script li.cur{color:var(--ink);font-weight:600} .script li.cur::before{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .script li .btn{margin-top:6px;font-weight:650}
+  body.manual .demo-only{display:none !important} body:not(.manual) .manual-only{display:none !important}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><b>Operator console</b><span>AI-for-RAN Resilience</span></div>
+    <div class="tabs"><button class="tab active" id="tabDemo">Demo</button><button class="tab" id="tabManual">Manual</button></div>
+    <span class="ctl demo-only">
+      <label class="field">Story / scenario<select id="preset" style="max-width:250px"></select></label>
+      <label class="field">Speed<select id="speed"><option value="1">1× real time</option><option value="2">2× faster</option><option value="0.5">0.5× slow motion</option></select></label>
+      <button class="btn primary" id="startBtn" title="Run the selected story live (LLM agents)">Start live</button>
+      <button class="btn" id="stopBtn" disabled>Stop</button>
+    </span>
+    <span class="ctl manual-only">
+      <span class="slider"><label>Benign λ</label><input type="range" id="m_benign" min="0" max="400" step="5" value="20"><b id="m_benign_v">20</b></span>
+      <span class="slider"><label>Botnet λ</label><input type="range" id="m_botnet" min="0" max="400" step="5" value="0"><b id="m_botnet_v">0</b></span>
+      <span class="slider"><label>Servers</label><input type="range" id="m_servers" min="1" max="16" step="1" value="2"><b id="m_servers_v">2</b></span>
+      <span class="slider"><label>Drop</label><input type="range" id="m_drop" min="0" max="1" step="0.05" value="0"><b id="m_drop_v">0.00</b></span>
+      <span class="slider"><label>T300 ms</label><input type="range" id="m_t300" min="100" max="2000" step="100" value="1000"><b id="m_t300_v">1000</b></span>
+      <button class="btn primary" id="mStart">Start sim</button>
+      <button class="btn" id="mSpawn" disabled>Spawn agents</button>
+      <button class="btn" id="mStop" disabled>Stop</button>
+    </span>
+    <button class="btn" id="replayBtn" title="Play this story's recorded run: offline, no LLM calls — the fallback if the network or the LLM fails">▶ Replay</button>
+    <label class="reflextog rectog" title="Record this live run as the story's offline replay (saved only if the episode runs to the end; replaces the previous recording)"><input type="checkbox" id="recTog"> ⏺ record</label>
+    <label class="reflextog" title="Demo extension: the Near-RT tier engages the filter at once on an unexplained load jump (the rule-based arm's test, but calendar-aware); the judge's next assessment confirms or releases it."><input type="checkbox" id="reflexTog" checked> Near-RT reflex</label>
+    <div class="spacer"></div>
+    <details class="settings"><summary title="Settings">⚙ Settings</summary><div>
+      <label class="field">LLM for the Non-RT judge<select id="model"></select></label>
+      <span class="hint">The orchestrator always uses gpt-5.4-mini. The judge model only changes reasoning speed; the demo is about how the tiers work together.</span>
+      <span class="hint keystat" id="keystat"></span>
+    </div></details>
+    <span class="badge-replay">● RECORDED REPLAY</span>
+    <div class="clock"><span class="dot" id="dot"></span><span id="clock">idle</span></div>
+  </header>
+  <main>
+    <div class="col">
+      <section class="card demo-only" id="scriptCard">
+        <h3>Presenter script<span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0" id="scriptName"></span></h3>
+        <div class="pad"><div class="hint" id="presetSub"></div><ol class="script" id="script"></ol></div>
+      </section>
+      <section class="card demo-only">
+        <h3>Visitor actions — disturb the live network</h3>
+        <div class="pad">
+          <div class="vbtns">
+            <button class="btn danger big" id="vBotnet" disabled>Launch botnet attack</button>
+            <button class="btn big" id="vCrowd" disabled>Unannounced flash crowd</button>
+          </div>
+          <div class="evrow">
+            <select id="vEvent" title="A real event: the judge sees only its name and venue and must estimate the crowd"></select>
+            <button class="btn" id="vEventBtn" disabled>Announce event</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Botnet: must be filtered. Flash crowd: genuine load with no warning, must be served. Announced event: goes on the calendar ~40 s ahead; the judge estimates the crowd from its name and venue. Baselines re-run with the same disturbance.</div>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Operator intent → SMO orchestrator</h3>
+        <div class="pad">
+          <div class="approvals" id="approvals"></div>
+          <textarea id="intent" placeholder="e.g. This surge is a legitimate crowd from the stadium — do not filter it."></textarea>
+          <div class="chips" id="chips"></div>
+          <div class="row"><button class="btn primary" id="sendBtn" disabled>Send intent</button>
+            <label class="hint row" style="gap:5px" title="Optional: hold each directive until you approve it"><input type="checkbox" id="reviewFirst"> review before applying</label></div>
+          <div class="hint" style="margin-top:6px">The orchestrator grounds your intent into a proposed directive (posture, SLA floor, scheduled event, or an instruction to the judge). It applies at once — tick “review before applying” to approve each one first.</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col center">
+      <section class="card">
+        <h3>Live comparison — same traffic, same seed</h3>
+        <div class="score" id="score"></div>
+        <div class="legend" id="scoreLegend" style="padding:7px 12px"></div>
+      </section>
+      <section class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <h3>Agent timeline — newest first<span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0" id="tlCount"></span></h3>
+        <div class="timeline" id="timeline"><div class="hint">Judge assessments (with the tools they called), reflex actions, orchestrator directives and visitor actions appear here.</div></div>
+        <details class="raw"><summary>Raw agent log</summary><div class="feed" id="feed"></div></details>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h3>Site state<span class="sp"></span><span class="pill" id="stormPill">standby</span></h3>
+        <div class="pad kv" id="kv"></div>
+      </section>
+      <section class="card mini">
+        <div class="chart"><div class="head"><span class="t">Arrival rate λ</span><label class="memtog fctog" title="Demo extension: the judge's get_forecast uses a model learned from simulated load traces (median + 80% band). Off = the paper's linear fit. The rule-based baseline always uses the linear fit."><input type="checkbox" id="fcTog" checked> learned forecast</label><span class="v num" id="v_lam">—</span></div><canvas id="c_lam"></canvas><div class="tip" id="tip_lam"></div></div>
+        <div class="chart"><div class="head"><span class="t">Servers</span><span class="v num" id="v_c">—</span></div><canvas id="c_c"></canvas><div class="tip" id="tip_c"></div></div>
+      </section>
+      <section class="card">
+        <h3>Calendar &amp; disturbances</h3>
+        <div class="pad" id="cal"><div class="hint">Scheduled events and visitor disturbances appear here.</div></div>
+      </section>
+      <section class="card">
+        <h3>Memory · evolve<span class="sp"></span>
+          <label class="memtog" title="Demo extension: after each completed episode a review saves lessons; the judge reads matching ones via get_lessons. Off = the paper's memoryless judge. Takes effect at the next episode."><input type="checkbox" id="memTog" checked> use</label>
+          <button class="btn" id="memClear" style="padding:2px 8px;font-size:11px">Clear</button></h3>
+        <div class="pad" id="mem"><div class="hint">Lessons appear here after the first completed episode.</div></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/static/js/console.js"></script>
+</body>
+</html>

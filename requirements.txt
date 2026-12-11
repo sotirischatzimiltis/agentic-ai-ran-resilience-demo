@@ -1,0 +1,14 @@
+# App image dependencies. Mirrors the framework's own requirements (the framework is
+# mounted read-only at runtime, so its deps must be present here) plus the web stack.
+# pydantic-ai and fastmcp are PINNED to the framework's known-good versions:
+# newer pydantic-ai moved MCPServerStreamableHTTP, which breaks the judge's MCP client.
+simpy>=4.0
+numpy>=1.26
+matplotlib>=3.8
+pydantic-ai[openai,mcp]==1.70.0
+fastmcp==3.1.1
+fastapi>=0.115
+uvicorn[standard]>=0.30
+# Learned forecaster (app/forecaster): quantile gradient-boosted trees. PINNED: model.pkl is
+# trained with this exact version (python -m app.forecaster.train) and unpickles only with it.
+scikit-learn==1.7.2

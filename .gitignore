@@ -1,0 +1,14 @@
+# Secrets: never commit the real key
+.env
+
+# Local state written by the running demo (memory, site recordings)
+data/*
+!data/.gitkeep
+
+# The paper draft lives in Overleaf, not in this repo
+paper/
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+.DS_Store
