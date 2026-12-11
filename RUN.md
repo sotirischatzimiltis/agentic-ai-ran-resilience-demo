@@ -148,7 +148,7 @@ With memory on, the next run of this story goes differently. The judge recognise
 of the same shape as a legitimate crowd and **releases the filter on its own**, with no
 operator needed.
 
-Typical result: agentic P ≈ 0.92 with 99% of legitimate users served, using about half the
+Typical result: agentic P ≈ 0.92 with about 98% of legitimate users served, using about half the
 servers of the static controller.
 
 ### Free play

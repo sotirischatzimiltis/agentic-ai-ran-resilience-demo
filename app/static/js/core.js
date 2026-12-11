@@ -524,6 +524,8 @@ const STORIES = {
     const verdict = surgeT != null ? evFind(e => isDec(e) && e.t - (+e.data.trace.latency_s || 0) >= surgeT + 0.5) : null;
     const kept = verdict && verdict.data.trace.storm_active;
     const dirT = evT(e => e.kind === 'directive');
+    // the operator stepped in before the judge's first verdict: the release is the operator's doing
+    const opFirst = dirT != null && verdict != null && dirT <= verdict.t;
     const steps = [
       {text: 'A calm cell — nothing on the event calendar.', t: S.telemetry ? 0 : null},
       {text: 'A sudden crowd: load climbs eight-fold within seconds, and nothing on the calendar explains it.', t: surgeT},
@@ -532,8 +534,10 @@ const STORIES = {
         : recallOf('legitimate', verdict.t) ? 'Memory: last time a surge of this shape was a legitimate crowd (the operator said so). The judge releases the filter on its own — no operator needed this time.'
         : 'The LLM judge sees no attack signature and releases the filter on its own.') : 'The LLM judge reviews the surge…', t: verdict ? verdict.t : null},
     ];
-    if (!verdict || kept) {
-      steps.push({text: 'Operator’s turn: tell the orchestrator this is a legitimate crowd.', t: verdict ? verdict.t + 0.01 : null,
+    if (opFirst) steps.pop();
+    if (!verdict || kept || opFirst) {
+      const opT = opFirst ? (evT(e => e.kind === 'intent') ?? dirT) : (verdict ? verdict.t + 0.01 : null);
+      steps.push({text: 'Operator’s turn: tell the orchestrator this is a legitimate crowd.', t: opT,
         cue: {label: 'Send: “legitimate crowd — put it on the calendar”', intent: CROWD_CUE}});
       // approval is optional: only when a directive is held for review does the story show a waiting step
       if (dirT == null && (S.directives || []).some(d => d.status === 'pending'))
